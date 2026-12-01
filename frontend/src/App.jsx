@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'https://collegeportal-jolx.onrender.com';
 const STORAGE_STUDENTS_KEY = 'jmc_students_50_each_v3';
 const STORAGE_STAFF_KEY = 'jmc_staff_v3';
 const STORAGE_CAMPUS_USER_KEY = 'jmc_campus_user_v3';
