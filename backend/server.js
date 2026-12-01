@@ -1,19 +1,20 @@
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
+require('dotenv').config();
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
 
 const db = mysql.createConnection({
-  host: 'localhost',
-  port: 3306,
-  user: 'root',
-  password: '', // Unga MySQL password irundha inge podunga
-  database: 'student_portal'
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME
 });
 
 db.connect((err) => {
@@ -21,10 +22,25 @@ db.connect((err) => {
     console.error('MySQL connection error:', err.message);
     return;
   }
-  console.log('Connected to MySQL database: student_portal');
+  console.log('Connected to Clever Cloud MySQL database:', process.env.DB_NAME);
+  initTables();
 });
 
 const initTables = () => {
+  db.query(`
+    CREATE TABLE IF NOT EXISTS students (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      roll_no VARCHAR(30) UNIQUE NOT NULL,
+      name VARCHAR(100) NOT NULL,
+      department VARCHAR(50) NOT NULL,
+      year VARCHAR(20) NOT NULL,
+      email VARCHAR(100),
+      phone VARCHAR(20),
+      attendance INT DEFAULT 0,
+      gpa DECIMAL(3,2) DEFAULT 0.00
+    )
+  `);
+
   db.query(`
     CREATE TABLE IF NOT EXISTS deleted_students (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -74,8 +90,6 @@ const initTables = () => {
     )
   `);
 };
-
-initTables();
 
 app.get('/', (req, res) => {
   res.json({ message: 'College Management & Student Portal API running' });
